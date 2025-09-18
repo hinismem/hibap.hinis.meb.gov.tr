@@ -1,0 +1,1138 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HINIS BAŞARIYI ARTTIRMA PROGRAMI (HIBAP) - Hınıs İlçe Milli Eğitim Müdürlüğü</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --meb-red: #E30A17;
+      --meb-red-light: #FF5252;
+      --meb-red-dark: #C50A16;
+      --meb-blue: #0A3D91;
+      --meb-blue-light: #1E56D6;
+      --meb-orange: #F29F05;
+      --meb-gray: #6b7280;
+      --meb-light: #f8f9fa;
+      --meb-dark: #212529;
+      --gradient-primary: linear-gradient(135deg, var(--meb-red) 0%, var(--meb-red-dark) 100%);
+      --gradient-accent: linear-gradient(135deg, var(--meb-red-light) 0%, var(--meb-orange) 100%);
+    }
+    
+    body {
+      font-family: 'Poppins', 'Montserrat', 'Segoe UI', Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      color: var(--meb-dark);
+      padding-top: 0;
+      line-height: 1.6;
+      scroll-behavior: smooth;
+      overflow-x: hidden; /* Prevent horizontal scrolling */
+    }
+    
+    /* Prevent unintended sliding */
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+    }
+    
+    /* Header Styles */
+    .main-header {
+      background: var(--gradient-primary);
+      color: white;
+      padding: 15px 0;
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.15);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .main-header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%23ffffff' fill-opacity='0.08' d='M0,128L48,117.3C96,107,192,85,288,112C384,139,480,213,576,224C672,235,768,181,864,181.3C960,181,1056,235,1152,234.7C1248,235,1344,181,1392,154.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
+      background-size: cover;
+      background-position: center;
+    }
+    
+    .header-content {
+      position: relative;
+      z-index: 2;
+    }
+    
+    .hibap-logo {
+      max-height: 100px;
+      transition: transform 0.3s ease;
+    }
+    
+    .hibap-logo:hover {
+      transform: scale(1.05);
+    }
+    
+    .meb-logo {
+      max-height: 100px;
+      transition: transform 0.3s ease;
+    }
+    
+    .meb-logo:hover {
+      transform: scale(1.05);
+    }
+    
+    .main-title {
+      font-weight: 800;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      margin-bottom: 5px;
+      letter-spacing: -0.5px;
+      white-space: nowrap;
+      font-size: 1.8rem;
+      text-align: center;
+    }
+    
+    .subtitle {
+      font-weight: 500;
+      opacity: 0.9;
+      font-size: 1.1rem;
+      white-space: nowrap;
+      text-align: center;
+    }
+    
+    /* Content Cards */
+    .content-card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+      padding: 30px;
+      margin-bottom: 30px;
+      transition: all 0.4s ease;
+      border: none;
+      overflow: hidden;
+      position: relative;
+    }
+    
+    .content-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 6px;
+      height: 100%;
+      background: var(--gradient-accent);
+    }
+    
+    .content-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+    }
+    
+    /* Navigation */
+    .side-nav {
+      position: sticky;
+      top: 20px;
+    }
+    
+    .nav-card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+      padding: 25px;
+      margin-bottom: 30px;
+      border-left: 6px solid var(--meb-red);
+    }
+    
+    .nav-pills .nav-link {
+      color: var(--meb-dark);
+      border-radius: 12px;
+      margin-bottom: 12px;
+      padding: 15px 20px;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      background: rgba(227, 10, 23, 0.05);
+    }
+    
+    .nav-pills .nav-link i {
+      margin-right: 12px;
+      width: 24px;
+      text-align: center;
+      font-size: 1.2rem;
+    }
+    
+    .nav-pills .nav-link:hover {
+      background: rgba(227, 10, 23, 0.15);
+      color: var(--meb-red);
+      transform: translateX(5px);
+    }
+    
+    .nav-pills .nav-link.active {
+      background: var(--gradient-primary);
+      color: white;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(227, 10, 23, 0.3);
+      transform: translateX(5px);
+    }
+    
+    /* Section Titles */
+    .section-title {
+      color: var(--meb-red);
+      font-weight: 800;
+      margin-bottom: 25px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid var(--meb-red);
+      position: relative;
+      font-size: 1.8rem;
+    }
+    
+    .section-title::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 80px;
+      height: 3px;
+      background: var(--meb-orange);
+      border-radius: 3px;
+    }
+    
+    /* Buttons */
+    .btn-meb {
+      background: var(--gradient-primary);
+      color: white;
+      font-weight: 600;
+      padding: 12px 24px;
+      border-radius: 12px;
+      border: none;
+      transition: all 0.3s;
+      box-shadow: 0 6px 15px rgba(227, 10, 23, 0.3);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .btn-meb i {
+      margin-right: 8px;
+    }
+    
+    .btn-meb:hover {
+      background: linear-gradient(135deg, var(--meb-red-dark) 0%, var(--meb-red) 100%);
+      color: white;
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px rgba(227, 10, 23, 0.4);
+    }
+    
+    /* Download Boxes */
+    .download-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 25px;
+      margin-top: 25px;
+    }
+    
+    .download-box {
+      background: white;
+      border-radius: 14px;
+      padding: 25px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+      transition: all 0.4s;
+      border-left: 5px solid var(--meb-red);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .download-box::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--gradient-primary);
+      opacity: 0;
+      transition: all 0.4s;
+      z-index: 0;
+    }
+    
+    .download-box:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 15px 30px rgba(0,0,0,0.12);
+      color: white;
+    }
+    
+    .download-box:hover::before {
+      opacity: 1;
+    }
+    
+    .download-box:hover h5,
+    .download-box:hover p {
+      color: white;
+    }
+    
+    .download-box h5 {
+      color: var(--meb-red);
+      font-weight: 700;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .download-box p {
+      color: var(--meb-gray);
+      flex-grow: 1;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .download-box .btn-meb {
+      position: relative;
+      z-index: 1;
+      align-self: flex-start;
+    }
+    
+    /* Social Media */
+    .social-card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+      padding: 30px;
+      margin-bottom: 30px;
+      border-left: 6px solid var(--meb-orange);
+    }
+    
+    .social-icon {
+      width: 50px;
+      height: 50px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      background: var(--gradient-primary);
+      color: white;
+      margin-right: 15px;
+      transition: all 0.3s;
+      font-size: 1.3rem;
+    }
+    
+    .social-link {
+      display: flex;
+      align-items: center;
+      padding: 15px 20px;
+      margin-bottom: 15px;
+      background: var(--meb-light);
+      border-radius: 12px;
+      text-decoration: none;
+      color: var(--meb-dark);
+      transition: all 0.4s;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+    
+    .social-link:hover {
+      background: var(--gradient-primary);
+      color: white;
+      transform: translateX(8px);
+      box-shadow: 0 8px 20px rgba(227, 10, 23, 0.2);
+    }
+    
+    .social-link:hover .social-icon {
+      background: white;
+      color: var(--meb-red);
+      transform: scale(1.1) rotate(5deg);
+    }
+    
+    /* Footer */
+    .main-footer {
+      background: var(--gradient-primary);
+      color: white;
+      padding: 30px 0 20px;
+      border-radius: 20px 20px 0 0;
+      margin-top: 60px;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .main-footer::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%23ffffff' fill-opacity='0.05' d='M0,128L48,117.3C96,107,192,85,288,112C384,139,480,213,576,224C672,235,768,181,864,181.3C960,181,1056,235,1152,234.7C1248,235,1344,181,1392,154.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
+      background-size: cover;
+      background-position: center;
+    }
+    
+    .footer-content {
+      position: relative;
+      z-index: 2;
+    }
+    
+    .footer-logo {
+      max-height: 100px;
+      opacity: 0.9;
+      transition: all 0.3s;
+    }
+    
+    .footer-logo:hover {
+      opacity: 1;
+      transform: scale(1.05);
+    }
+    
+    .footer-text {
+      text-align: center;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+    
+    /* Stats */
+    .stat-card {
+      background: var(--gradient-accent);
+      color: white;
+      border-radius: 16px;
+      padding: 25px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+      margin-bottom: 25px;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      transform: rotate(30deg);
+    }
+    
+    .stat-number {
+      font-size: 2.8rem;
+      font-weight: 800;
+      margin-bottom: 5px;
+      position: relative;
+    }
+    
+    .stat-label {
+      font-size: 1rem;
+      opacity: 0.9;
+      position: relative;
+    }
+    
+    /* Program İlke Kartları */
+    .principle-card {
+      background: white;
+      border-radius: 16px;
+      padding: 25px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.07);
+      margin-bottom: 20px;
+      transition: all 0.3s;
+      border-top: 4px solid var(--meb-red);
+    }
+    
+    .principle-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+    }
+    
+    .principle-icon {
+      width: 60px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
+      background: var(--gradient-primary);
+      color: white;
+      font-size: 1.8rem;
+      margin-bottom: 15px;
+    }
+    
+    /* HIBAP Logo Sağ Üst */
+    .hibap-corner-logo {
+      max-height: 100px;
+      transition: all 0.3s;
+    }
+    
+    .hibap-corner-logo:hover {
+      transform: scale(1.05);
+    }
+    
+    /* HIBAP Logo Sağ Alt */
+    .hibap-footer-logo {
+      max-height: 100px;
+      transition: all 0.3s;
+    }
+    
+    .hibap-footer-logo:hover {
+      transform: scale(1.05);
+    }
+    
+    /* Yukarı çık butonu */
+    .scroll-to-top {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--gradient-primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 15px rgba(227, 10, 23, 0.3);
+      z-index: 1000;
+      transition: all 0.3s;
+      text-decoration: none;
+      font-size: 1.5rem;
+    }
+    
+    .scroll-to-top:hover {
+      transform: translateY(-5px) scale(1.1);
+      color: white;
+      box-shadow: 0 10px 25px rgba(227, 10, 23, 0.4);
+    }
+    
+    /* Demo Modal */
+    .demo-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s;
+    }
+    
+    .demo-modal.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    
+    .demo-modal-content {
+      background: white;
+      border-radius: 16px;
+      padding: 30px;
+      max-width: 500px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      transform: translateY(-50px);
+      transition: all 0.3s;
+    }
+    
+    .demo-modal.active .demo-modal-content {
+      transform: translateY(0);
+    }
+    
+    .demo-modal-icon {
+      font-size: 3rem;
+      color: var(--meb-orange);
+      margin-bottom: 15px;
+    }
+    
+    /* Modern List */
+    .modern-list {
+      list-style: none;
+      padding: 0;
+    }
+    
+    .modern-list li {
+      padding: 12px 0;
+      padding-left: 30px;
+      position: relative;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+    
+    .modern-list li:before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      background: var(--meb-red);
+      border-radius: 50%;
+      opacity: 0.7;
+    }
+    
+    .modern-list li:after {
+      content: '✓';
+      position: absolute;
+      left: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: white;
+      font-size: 10px;
+      font-weight: bold;
+    }
+    
+    /* Müdür Fotoğrafı */
+    .director-photo {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid var(--meb-red);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    
+    /* Modern Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: var(--meb-red);
+      border-radius: 10px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--meb-red-dark);
+    }
+    
+    /* Responsive Adjustments */
+    @media (max-width: 992px) {
+      .side-nav {
+        position: static;
+        margin-bottom: 30px;
+      }
+      .main-title {
+        font-size: 1.5rem;
+      }
+      .subtitle {
+        font-size: 1rem;
+      }
+      .hibap-corner-logo {
+        max-height: 70px;
+      }
+      .hibap-footer-logo {
+        max-height: 70px;
+      }
+      .footer-logo {
+        max-height: 70px;
+      }
+      .footer-text {
+        font-size: 0.8rem;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .main-title {
+        font-size: 1.3rem;
+      }
+      .subtitle {
+        font-size: 0.9rem;
+      }
+      .content-card {
+        padding: 20px;
+      }
+      .download-grid {
+        grid-template-columns: 1fr;
+      }
+      .section-title {
+        font-size: 1.6rem;
+      }
+      .footer-logo {
+        max-height: 60px;
+        margin-bottom: 15px;
+      }
+      .header-logo {
+        max-height: 60px;
+      }
+      .hibap-corner-logo {
+        max-height: 60px;
+      }
+      .hibap-footer-logo {
+        max-height: 60px;
+      }
+      .footer-text {
+        font-size: 0.7rem;
+      }
+      .director-photo {
+        width: 100px;
+        height: 100px;
+      }
+    }
+    
+    @media (max-width: 576px) {
+      .main-title {
+        font-size: 1.1rem;
+      }
+      .subtitle {
+        font-size: 0.8rem;
+      }
+      .header-logo {
+        max-height: 50px;
+      }
+      .hibap-corner-logo {
+        max-height: 50px;
+      }
+      .hibap-footer-logo {
+        max-height: 50px;
+      }
+      .footer-logo {
+        max-height: 50px;
+      }
+      .footer-text {
+        font-size: 0.65rem;
+      }
+    }
+    
+    /* Animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .tab-pane {
+      animation: fadeIn 0.5s ease forwards;
+    }
+  </style>
+</head>
+<body>
+  <!-- Demo Modal -->
+  <div class="demo-modal" id="demoModal">
+    <div class="demo-modal-content">
+      <div class="demo-modal-icon">
+        <i class="ri-information-line"></i>
+      </div>
+      <h3 class="text-center mb-3" style="color: var(--meb-red);">DİKKAT</h3>
+      <p class="mb-4">Bu sayfa Hınıs Başarıyı Arttırma Programı (HIBAP) için hazırlanmış bir demo sayfadır. Program şu anda kurulum aşamasındadır ve içerikler geliştirilme sürecindedir.</p>
+      <button class="btn-meb mx-auto" onclick="closeDemoModal()">
+        <i class="ri-check-line me-2"></i> Anladım
+      </button>
+    </div>
+  </div>
+
+  <!-- Yukarı Çık Butonu -->
+  <a href="#" class="scroll-to-top">
+    <i class="ri-arrow-up-line"></i>
+  </a>
+
+  <!-- Header -->
+  <header class="main-header">
+    <div class="container header-content">
+      <div class="row align-items-center">
+        <div class="col-md-3 text-center text-md-start">
+          <img src="https://hinis.meb.gov.tr/meb_iys_dosyalar/2025_09/19003316_hinismembeyazlogo.png" alt="Hınıs MEM Logo" class="header-logo meb-logo">
+        </div>
+        <div class="col-md-6 text-center">
+          <h1 class="main-title">HINIS BAŞARIYI ARTTIRMA PROGRAMI (HIBAP)</h1>
+          <p class="subtitle">"Geleceğimiz İçin Birlikte, Eğitimle Yükselen Yarınlara..."</p>
+        </div>
+        <div class="col-md-3 text-center text-md-end">
+          <img src="https://hinis.meb.gov.tr/meb_iys_dosyalar/2025_09/19005341_hibapseffaf.png" alt="HIBAP Logo" class="header-logo hibap-corner-logo">
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <div class="container my-5">
+    <div class="row">
+      <!-- Side Navigation -->
+      <div class="col-lg-4">
+        <div class="side-nav">
+          <div class="nav-card">
+            <h4 class="mb-4"><i class="ri-menu-line me-2"></i> İÇİNDEKİLER</h4>
+            <div class="nav flex-column nav-pills me-3" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+              <a class="nav-link active" id="v-pills-onsöz-tab" data-bs-toggle="pill" href="#v-pills-onsöz" role="tab">
+                <i class="ri-double-quotes-l"></i> Önsöz
+              </a>
+              <a class="nav-link" id="v-pills-giris-tab" data-bs-toggle="pill" href="#v-pills-giris" role="tab">
+                <i class="ri-door-open-line"></i> Giriş
+              </a>
+              <a class="nav-link" id="v-pills-amac-tab" data-bs-toggle="pill" href="#v-pills-amac" role="tab">
+                <i class="ri-focus-3-line"></i> Programın Amacı
+              </a>
+              <a class="nav-link" id="v-pills-ilkeler-tab" data-bs-toggle="pill" href="#v-pills-ilkeler" role="tab">
+                <i class="ri-lightbulb-flash-line"></i> Temel İlke ve Değerler
+              </a>
+              <a class="nav-link" id="v-pills-hedefler-tab" data-bs-toggle="pill" href="#v-pills-hedefler" role="tab">
+                <i class="ri-line-chart-line"></i> Stratejik Hedefler
+              </a>
+              <a class="nav-link" id="v-pills-faaliyetler-tab" data-bs-toggle="pill" href="#v-pills-faaliyetler" role="tab">
+                <i class="ri-calendar-event-line"></i> Faaliyet Takvimi
+              </a>
+              <a class="nav-link" id="v-pills-indirmeler-tab" data-bs-toggle="pill" href="#v-pills-indirmeler" role="tab">
+                <i class="ri-download-cloud-2-line"></i> İndirmeler
+              </a>
+              <a class="nav-link" id="v-pills-iletisim-tab" data-bs-toggle="pill" href="#v-pills-iletisim" role="tab">
+                <i class="ri-contacts-line"></i> İletişim
+              </a>
+            </div>
+          </div>
+          
+          <!-- Stats -->
+          <div class="stat-card">
+            <div class="stat-number">%15</div>
+            <div class="stat-label">Akademik Başarı Artış Hedefi</div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-number">%60</div>
+            <div class="stat-label">Devamsızlık Azaltma Hedefi</div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-number">100%</div>
+            <div class="stat-label">Öğretmen Katılım Oranı</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Main Content -->
+      <div class="col-lg-8">
+        <div class="tab-content" id="v-pills-tabContent">
+          <!-- Önsöz -->
+          <div class="tab-pane fade show active" id="v-pills-onsöz" role="tabpanel">
+            <div class="content-card">
+              <h2 class="section-title">ÖNSÖZ</h2>
+              <div class="d-flex align-items-center mb-4">
+                <img src="https://hinis.meb.gov.tr/meb_iys_dosyalar/2025_09/18195402_whatsappimage20250903at23.43.25.jpg" alt="Yakup ABAK" class="director-photo">
+                <div class="ms-4">
+                  <p class="mb-0"><strong>Yakup ABAK</strong></p>
+                  <p class="mb-0">Hınıs İlçe Milli Eğitim Müdürü</p>
+                </div>
+              </div>
+              <p>Sevgili Öğrenciler, Değerli Öğretmenler, Kıymetli Veliler ve Eğitim Camiamızın Tüm Paydaşları,</p>
+              <p>İnsanı merkeze alan, bilgiyi üreten, değerleri özümsemiş ve geleceğe umutla bakan bir nesil yetiştirmek, en büyük milli davamızdır. Bu anlayışla; ilçemiz Hınıs'ın eğitim çıtasını daha yükseklere taşımak, öğrencilerimizi sadece sınavlara değil, hayata en donanımlı şekilde hazırlamak amacıyla Hınıs Başarıyı Arttırma Programı (HIBAP)'ı sizlere sunmaktan büyük bir gurur duyuyoruz.</p>
+              <p>HIBAP, eğitimde fırsat eşitliğini gözeterek, tüm öğrencilerimizin potansiyelini en üst düzeyde ortaya çıkarmayı hedefleyen kapsamlı bir programdır. Bu programla, akademik başarının yanı sıra sosyal, kültürel ve sportif alanlarda da öğrencilerimizin gelişimini desteklemeyi amaçlıyoruz.</p>
+            </div>
+          </div>
+          
+          <!-- Giriş -->
+          <div class="tab-pane fade" id="v-pills-giris" role="tabpanel">
+            <div class="content-card">
+              <h2 class="section-title">GİRİŞ</h2>
+              <p>Eğitim; bireyi, toplumu ve insanlığı inşa eden, dönüştüren ve geleceğe taşıyan en stratejik süreçtir. Çağın hızla değişen dinamikleri, eğitim sistemlerinden beklentileri de aynı hızla dönüştürmektedir.</p>
+              <p>Artık öğrencilerimizden, bilgiyi depolayan değil, bilgiye ulaşan, analiz eden, sentezleyen, eleştirel düşünebilen ve bu bilgiyi insanlık yararına kullanabilen bireyler olmalarını beklemekteyiz.</p>
+              <p>HIBAP, bu vizyonla yola çıkarak, Hınıs ilçesinde eğitimin kalitesini artırmak, öğrencilerimizin akademik ve sosyal gelişimlerini desteklemek ve onları geleceğin dünyasına en iyi şekilde hazırlamak amacıyla tasarlanmıştır.</p>
+              <div class="mt-4">
+                <h4><i class="ri-lightbulb-flash-line me-2"></i>Neden HIBAP?</h4>
+                <ul class="modern-list">
+                  <li>Eğitimde kalite ve erişilebilirliği artırmak</li>
+                  <li>Öğrenci merkezli eğitim anlayışını geliştirmek</li>
+                  <li>Öğretmenlerin mesleki gelişimini desteklemek</li>
+                  <li>Velilerin eğitim sürecine aktif katılımını sağlamak</li>
+                  <li>Teknolojiyi etkin şekilde eğitime entegre etmek</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Programın Amacı -->
+          <div class="tab-pane fade" id="v-pills-amac" role="tabpanel">
+            <div class="content-card">
+              <h2 class="section-title">PROGRAMIN AMACI</h2>
+              <p>HIBAP'ın temel amacı, Hınıs ilçesinde eğitim gören tüm öğrencilerin akademik başarısını artırmak, onlara 21. yüzyıl becerileri kazandırmak ve ilçenin eğitim kalitesini ulusal standartların üzerine çıkarmaktır.</p>
+              <div class="row mt-4">
+                <div class="col-md-6">
+                  <div class="principle-card">
+                    <div class="principle-icon">
+                      <i class="ri-user-voice-line"></i>
+                    </div>
+                    <h5>Bireysel Gelişim</h5>
+                    <p>Her öğrencinin bireysel yeteneklerini keşfetmek ve geliştirmek</p>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="principle-card">
+                    <div class="principle-icon">
+                      <i class="ri-team-line"></i>
+                    </div>
+                    <h5>Toplumsal Katılım</h5>
+                    <p>Öğrencilerin sosyal sorumluluk projelerine katılımını teşvik etmek</p>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="principle-card">
+                    <div class="principle-icon">
+                      <i class="ri-book-open-line"></i>
+                    </div>
+                    <h5>Akademik Mükemmeliyet</h5>
+                    <p>Öğrencilerin sınav başarılarını ve öğrenme motivasyonlarını artırmak</p>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="principle-card">
+                    <div class="principle-icon">
+                      <i class="ri-computer-line"></i>
+                    </div>
+                    <h5>Teknolojik Entegrasyon</h5>
+                    <p>Eğitim süreçlerinde teknolojiyi etkin ve verimli kullanmak</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Temel İlke ve Değerler -->
+          <div class="tab-pane fade" id="v-pills-ilkeler" role="tabpanel">
+            <div class="content-card">
+              <h2 class="section-title">TEMEL İLKE VE DEĞERLER</h2>
+              <p>HIBAP, eğitim süreçlerini şekillendiren bir dizi temel ilke ve değer üzerine inşa edilmiştir. Bu ilkeler, programın sürdürülebilirliğini ve etkisini artırmak için rehber niteliğindedir.</p>
+              <div class="row mt-4">
+                <div class="col-md-6">
+                  <div class="principle-card">
+                    <div class="principle-icon">
+                      <i class="ri-hand-heart-line"></i>
+                    </div>
+                    <h5>Eşitlik ve Adalet</h5>
+                    <p>Her öğrenciye eşit fırsatlar sunarak adil bir eğitim ortamı oluşturmak</p>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="principle-card">
+                    <div class="principle-icon">
+                      <i class="ri-shield-star-line"></i>
+                    </div>
+                    <h5>Mükemmeliyet</h5>
+                    <p>Eğitimde en yüksek standartları hedeflemek ve kaliteyi sürekli geliştirmek</p>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="principle-card">
+                    <div class="principle-icon">
+                      <i class="ri-group-line"></i>
+                    </div>
+                    <h5>İşbirliği</h5>
+                    <p>Öğretmenler, veliler ve öğrenciler arasında güçlü bir işbirliği ağı kurmak</p>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="principle-card">
+                    <div class="principle-icon">
+                      <i class="ri-leaf-line"></i>
+                    </div>
+                    <h5>Sürdürülebilirlik</h5>
+                    <p>Eğitimde uzun vadeli ve kalıcı etkiler yaratmak</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Stratejik Hedefler -->
+          <div class="tab-pane fade" id="v-pills-hedefler" role="tabpanel">
+            <div class="content-card">
+              <h2 class="section-title">STRATEJİK HEDEFLER</h2>
+              <p>HIBAP, Hınıs ilçesinin eğitim vizyonunu gerçekleştirmek için aşağıdaki stratejik hedefleri benimsemiştir:</p>
+              <ul class="modern-list">
+                <li>2025-2026 eğitim-öğretim yılı sonuna kadar akademik başarıyı %15 artırmak</li>
+                <li>Öğrenci devamsızlık oranlarını %60 oranında azaltmak</li>
+                <li>Öğretmenlerin mesleki gelişim programlarına katılımını %100'e çıkarmak</li>
+                <li>Velilerin eğitim süreçlerine katılımını %50 artırmak</li>
+                <li>Tüm okullarda dijital öğrenme platformlarını etkin şekilde kullanmak</li>
+              </ul>
+              <div class="mt-4">
+                <h4><i class="ri-line-chart-line me-2"></i>Ölçülebilir Hedefler</h4>
+                <p>Bu hedefler, düzenli değerlendirme ve raporlama ile takip edilecek, elde edilen veriler ışığında program sürekli iyileştirilecektir.</p>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Faaliyet Takvimi -->
+          <div class="tab-pane fade" id="v-pills-faaliyetler" role="tabpanel">
+            <div class="content-card">
+              <h2 class="section-title">FAALİYET TAKVİMİ</h2>
+              <p>HIBAP kapsamında gerçekleştirilecek faaliyetler, eğitim-öğretim yılı boyunca planlı bir şekilde yürütülmektedir. Aşağıda 2025-2026 eğitim-öğretim yılı için planlanan bazı önemli faaliyetler yer almaktadır:</p>
+              <ul class="modern-list">
+                <li><strong>Eylül 2025:</strong> Öğretmenler için mesleki gelişim seminerleri</li>
+                <li><strong>Ekim 2025:</strong> Veli bilgilendirme toplantıları ve eğitim atölyeleri</li>
+                <li><strong>Kasım 2025:</strong> Öğrenciler için motivasyon ve kariyer planlama etkinlikleri</li>
+                <li><strong>Aralık 2025:</strong> Akademik başarı değerlendirme sınavları</li>
+                <li><strong>Ocak 2026:</strong> Sosyal ve kültürel etkinlikler (tiyatro, gezi, spor turnuvaları)</li>
+                <li><strong>Şubat 2026:</strong> Teknoloji entegrasyonu eğitimleri</li>
+                <li><strong>Mart 2026:</strong> Veli-öğretmen işbirliği çalıştayları</li>
+                <li><strong>Nisan 2026:</strong> Deneme sınavları ve rehberlik faaliyetleri</li>
+                <li><strong>Mayıs 2026:</strong> Yıl sonu değerlendirme ve ödül töreni</li>
+              </ul>
+              <p>Daha detaylı takvim için <a href="#v-pills-indirmeler" class="text-decoration-none">İndirmeler</a> bölümünden faaliyet planını indirebilirsiniz.</p>
+            </div>
+          </div>
+          
+          <!-- İndirmeler -->
+          <div class="tab-pane fade" id="v-pills-indirmeler" role="tabpanel">
+            <div class="content-card">
+              <h2 class="section-title">İNDİRMELER</h2>
+              <p>HIBAP ile ilgili tüm dokümanlara buradan ulaşabilirsiniz. Aşağıdaki dosyalar, programın detaylarını, faaliyet takvimini ve diğer önemli bilgileri içermektedir.</p>
+              <div class="download-grid">
+                <div class="download-box">
+                  <h5>HIBAP Tanıtım Kılavuzu</h5>
+                  <p>Programın amaçları, hedefleri ve faaliyetleri hakkında detaylı bilgi</p>
+                  <a href="#" class="btn-meb"><i class="ri-download-line"></i> İndir</a>
+                </div>
+                <div class="download-box">
+                  <h5>Faaliyet Takvimi</h5>
+                  <p>2025-2026 eğitim-öğretim yılı faaliyet planı</p>
+                  <a href="#" class="btn-meb"><i class="ri-download-line"></i> İndir</a>
+                </div>
+                <div class="download-box">
+                  <h5>Rehber Öğretmen Kılavuzu</h5>
+                  <p>Öğrenci rehberlik ve destek süreçleri için rehber</p>
+                  <a href="#" class="btn-meb"><i class="ri-download-line"></i> İndir</a>
+                </div>
+                <div class="download-box">
+                  <h5>Veli Bilgilendirme Broşürü</h5>
+                  <p>Velilere yönelik HIBAP bilgilendirme dokümanı</p>
+                  <a href="#" class="btn-meb"><i class="ri-download-line"></i> İndir</a>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- İletişim -->
+          <div class="tab-pane fade" id="v-pills-iletisim" role="tabpanel">
+            <div class="content-card">
+              <h2 class="section-title">İLETİŞİM</h2>
+              <p>HIBAP ile ilgili sorularınız, önerileriniz veya katkılarınız için bizimle iletişime geçebilirsiniz.</p>
+              <div class="social-card">
+                <h4 class="mb-4"><i class="ri-contacts-line me-2"></i> Bize Ulaşın</h4>
+                <a href="mailto:hinis25.mem@meb.gov.tr" class="social-link">
+                  <span class="social-icon"><i class="ri-mail-line"></i></span>
+                  E-posta: hinis25.mem@meb.gov.tr
+                </a>
+                <a href="tel:+904125112345" class="social-link">
+                  <span class="social-icon"><i class="ri-phone-line"></i></span>
+                  Telefon: +90 412 511 23 45
+                </a>
+                <a href="https://hinis.meb.gov.tr" target="_blank" class="social-link">
+                  <span class="social-icon"><i class="ri-global-line"></i></span>
+                  Web: hinis.meb.gov.tr
+                </a>
+                <a href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x406d9470a194479f:0x3e5d542b8fab7ea3" target="_blank" class="social-link">
+                  <span class="social-icon"><i class="ri-map-pin-line"></i></span>
+                  Adres: Yukarı Kayabaşı Mahallesi, Cumhuriyet Caddesi No: 10, Hınıs/Erzurum
+                </a>
+                <a href="https://sosyal.teknofest.app/@hinismem" target="_blank" class="social-link">
+                  <span class="social-icon"><i class="ri-global-line"></i></span>
+                  Next Sosyal: @hinismem
+                </a>
+                <a href="https://www.youtube.com/@hinismem" target="_blank" class="social-link">
+                  <span class="social-icon"><i class="ri-youtube-line"></i></span>
+                  YouTube: @hinismem
+                </a>
+                <a href="https://x.com/hinismem" target="_blank" class="social-link">
+                  <span class="social-icon"><i class="ri-twitter-line"></i></span>
+                  X: @hinismem
+                </a>
+                <a href="https://www.instagram.com/hinismem" target="_blank" class="social-link">
+                  <span class="social-icon"><i class="ri-instagram-line"></i></span>
+                  Instagram: @hinismem
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="main-footer">
+    <div class="container footer-content">
+      <div class="row align-items-center">
+        <div class="col-md-3 text-center text-md-start">
+          <img src="https://hinis.meb.gov.tr/meb_iys_dosyalar/2025_09/19003316_hinismembeyazlogo.png" alt="Hınıs MEM Logo" class="footer-logo">
+        </div>
+        <div class="col-md-6 text-center">
+          <p class="footer-text mb-0">
+            Hınıs Başarıyı Arttırma Programı (HIBAP)<br>
+            © 2025 Hınıs İlçe Milli Eğitim Müdürlüğü. Tüm hakları saklıdır.
+          </p>
+        </div>
+        <div class="col-md-3 text-center text-md-end">
+          <img src="https://hinis.meb.gov.tr/meb_iys_dosyalar/2025_09/19005341_hibapseffaf.png" alt="HIBAP Logo" class="hibap-footer-logo">
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JavaScript -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Demo Modal için JavaScript
+    document.addEventListener('DOMContentLoaded', function() {
+      // Demo modal'ı göster
+      const demoModal = document.getElementById('demoModal');
+      demoModal.classList.add('active');
+    });
+
+    function closeDemoModal() {
+      const demoModal = document.getElementById('demoModal');
+      demoModal.classList.remove('active');
+    }
+
+    // Scroll-to-top butonu için smooth scroll
+    document.querySelector('.scroll-to-top').addEventListener('click', function(e) {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>
